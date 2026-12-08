@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteDiary - Daily Site Documentation</title><link rel="stylesheet" href="/static/style.css"><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#f59e0b"></head><body>
+<header><h1>&#127959; SiteDiary</h1><nav id="nav"></nav><span id="net"></span></header><main>
+
+<section id="dash"><div class="grid" id="kpis"></div>
+<div class="card"><h3>Recent delays</h3><div id="dDel"></div></div>
+<div class="card"><h3>Recent safety notes / incidents</h3><div id="dSaf"></div></div>
+<div class="warn">Record-keeping aid only. It does not replace statutory registers, the contractor's site diary or inspections required by law.</div></section>
+
+<section id="new"><form id="f" class="card"><h3 id="ft">New daily report</h3><span id="draft" class="mut"></span>
+<div class="grid"><div><label>Project / site *</label><input name="project" required list="projs"><datalist id="projs"></datalist></div>
+<div><label>Contractor / company</label><input name="contractor"></div><div><label>Date</label><input type="date" name="report_date"></div>
+<div><label>Prepared by</label><input name="author"></div>
+<div><label>Weather</label><select name="weather"><option></option><option>Clear</option><option>Cloudy</option><option>Light rain</option><option>Heavy rain</option><option>Windy</option><option>Hot</option><option>Cold</option></select></div>
+<div><label>Temperature</label><input name="temperature" placeholder="e.g. 24 C"></div><div><label>Rainfall (mm)</label><input name="rainfall_mm" inputmode="decimal"></div></div>
+<label>Work done today (area / element / quantity)</label><textarea name="work_done"></textarea>
+<div class="grid"><div><label>Labour on site (trade: number)</label><textarea name="labour" placeholder="Bricklayers: 6&#10;Labourers: 10"></textarea></div>
+<div><label>Plant / equipment (hours)</label><textarea name="equipment"></textarea></div><div><label>Deliveries</label><textarea name="deliveries"></textarea></div>
+<div><label>Delays / obstructions</label><textarea name="delays"></textarea></div><div><label>Instructions received</label><textarea name="instructions"></textarea></div>
+<div><label>Visitors</label><textarea name="visitors"></textarea></div><div><label>Safety observations / incidents / toolbox talk</label><textarea name="safety"></textarea></div>
+<div><label>Planned for next day</label><textarea name="next_day"></textarea></div></div>
+<label>Daily safety checklist (tick all that apply)</label><div class="chk" id="chk"></div>
+<h3>Photos</h3>
+<button type="button" class="p" id="bCam">&#128247; Take photo</button><button type="button" class="s" id="bGal">&#128444; Add many from gallery</button>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hide"><input type="file" id="gal" accept="image/*" multiple class="hide">
+<div class="grid"><div><label>Default label for new photos</label><select id="dlab"></select></div>
+<div><label>Default location tag for new photos (optional)</label><input id="loc" placeholder="e.g. Block B, level 2, grid C-4"></div></div>
+<div class="strip" id="saved"></div><div class="strip" id="newp"></div>
+<div><button type="button" class="s" id="bVoice">&#127908; Voice note</button><button type="button" class="s" id="bGps">&#128205; GPS</button><span id="gpsT" class="mut"></span><input type="hidden" name="gps"></div>
+<div><label>Signature</label><canvas id="sig" width="300" height="100"></canvas><button type="button" class="s" id="bSig">Clear</button></div>
+<div style="margin-top:10px"><button type="submit" class="p" id="save">Save report</button><button type="button" class="s" id="bCancel">Cancel</button>
+<a class="s hide" id="pdf" target="_blank">Download PDF</a><button type="button" class="d hide" id="bDel">Delete</button></div></form></section>
+
+<section id="reg"><div class="card"><h3>Reports register</h3><div class="grid"><div><label>Search project, contractor, date, author, work</label><input id="q"></div></div>
+<a class="p" href="/api/export.csv" id="csv">Export Excel/CSV</a><div id="list" style="margin-top:8px"></div></div></section>
+
+<section id="set"><div class="card"><h3>Defaults for new reports</h3><div class="grid"><div><label>Project name</label><input id="sProj"></div><div><label>Contractor / company</label><input id="sCont"></div><div><label>Prepared by</label><input id="sAuth"></div></div>
+<button class="p" id="bSet">Save</button></div>
+<div class="card"><h3>Offline queue</h3><p id="qInfo" class="mut"></p><button class="s" id="bSync">Sync now</button></div>
+<div class="card"><h3>Backup and restore</h3><p class="mut">Export everything on this phone (settings, drafts, offline queue) as one file, and restore it on another device.</p>
+<button class="p" id="bExp">Download backup (JSON)</button>
+<label>Restore from backup file <input type="file" id="bImp" accept=".json" style="display:block;margin-top:6px;width:auto"></label></div></section>
+</main><div id="lb"><img></div><div id="msg"></div><script src="/static/app.js"></script></body></html>
