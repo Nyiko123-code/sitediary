@@ -6,7 +6,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as RLImage, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as RLImage
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("SITEDIARY_DATA", os.path.join(BASE, "data"))
@@ -213,7 +213,7 @@ def pdf(rid):
         grid = []
         for i in range(0, len(cells), 2):
             pair = cells[i:i+2]
-            grid.append([KeepTogether(c) for c in pair] + [""] * (2 - len(pair)))
+            grid.append(list(pair) + [""] * (2 - len(pair)))
         if grid:
             pt = Table(grid, colWidths=[90*mm, 90*mm]); pt.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
             el.append(pt)
