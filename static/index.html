@@ -26,7 +26,7 @@
 <div class="grid"><div><label>Default label for new photos</label><select id="dlab"></select></div>
 <div><label>Default location tag for new photos (optional)</label><input id="loc" placeholder="e.g. Block B, level 2, grid C-4"></div></div>
 <div class="strip" id="saved"></div><div class="strip" id="newp"></div>
-<div><button type="button" class="s" id="bVoice">&#127908; Voice note</button><button type="button" class="s" id="bGps">&#128205; GPS</button><span id="gpsT" class="mut"></span><input type="hidden" name="gps"></div>
+<div><button type="button" class="s" id="bVoice">&#127908; Record voice note</button><button type="button" class="s" id="bGps">&#128205; GPS</button><span id="gpsT" class="mut"></span><input type="hidden" name="gps"></div>
 <div><label>Signature</label><canvas id="sig" width="300" height="100"></canvas><button type="button" class="s" id="bSig">Clear</button></div>
 <div style="margin-top:10px"><button type="submit" class="p" id="save">Save report</button><button type="button" class="s" id="bCancel">Cancel</button>
 <a class="s hide" id="pdf" target="_blank">Download PDF</a><button type="button" class="d hide" id="bDel">Delete</button></div></form></section>
@@ -40,4 +40,4 @@
 <div class="card"><h3>Backup and restore</h3><p class="mut">Export everything on this phone (settings, drafts, offline queue) as one file, and restore it on another device.</p>
 <button class="p" id="bExp">Download backup (JSON)</button>
 <label>Restore from backup file <input type="file" id="bImp" accept=".json" style="display:block;margin-top:6px;width:auto"></label></div></section>
-</main><div id="lb"><img></div><div id="msg"></div><script src="/static/app.js"></script></body></html>
+</main><div id="lb"><img></div><div id="msg"></div><script src="/static/app.js"></script><script src="/static/audio.js"></script></body></html>

@@ -18,6 +18,8 @@ app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 FIELDS = ["project", "contractor", "report_date", "author", "weather", "temperature", "rainfall_mm", "work_done",
           "labour", "equipment", "deliveries", "delays", "instructions", "visitors", "safety", "next_day",
           "gps", "checklist", "signature"]
+AEXT = {"audio/webm": "webm", "video/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+        "audio/mpeg": "mp3", "audio/wav": "wav"}
 
 def db():
     if "db" not in g:
@@ -39,7 +41,7 @@ def init():
       created TEXT DEFAULT CURRENT_TIMESTAMP);
       CREATE TABLE IF NOT EXISTS photos(id INTEGER PRIMARY KEY AUTOINCREMENT, report_id INTEGER,
       filename TEXT, caption TEXT, location TEXT, label TEXT, taken TEXT DEFAULT CURRENT_TIMESTAMP);""")
-    for table, col in (("reports", "contractor"), ("photos", "label")):
+    for table, col in (("reports", "contractor"), ("photos", "label"), ("reports", "audio")):
         try: c.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT")
         except sqlite3.OperationalError: pass
     c.commit(); c.close()
@@ -75,8 +77,25 @@ def add_photos(rid):
     db().commit()
     return n
 
+def audio_list(r):
+    try: return json.loads(r["audio"] or "[]")
+    except (ValueError, TypeError, KeyError, IndexError): return []
+
+def add_audio(rid):
+    row = db().execute("SELECT audio FROM reports WHERE id=?", (rid,)).fetchone()
+    cur, n = (audio_list(row) if row else []), 0
+    for name, f in request.files.items():
+        if not name.startswith("audio"): continue
+        ext = AEXT.get((f.mimetype or "").split(";")[0].strip().lower(), "webm")
+        fn = "audio_" + uuid.uuid4().hex + "." + ext
+        f.save(os.path.join(PHOTOS, fn)); cur.append(fn); n += 1
+    if n:
+        db().execute("UPDATE reports SET audio=? WHERE id=?", (json.dumps(cur), rid)); db().commit()
+    return n
+
 def report_dict(r, full=True):
     d = dict(r)
+    d["audio"] = audio_list(r)
     ph = db().execute("SELECT * FROM photos WHERE report_id=? ORDER BY id", (r["id"],)).fetchall()
     d["photo_count"] = len(ph)
     if full: d["photos"] = [dict(p) for p in ph]
@@ -126,7 +145,7 @@ def create_report():
     if not v["project"]: return jsonify(error="Project name is required"), 400
     cur = db().execute(f"INSERT INTO reports({','.join(FIELDS)}) VALUES({','.join('?'*len(FIELDS))})", [v[k] for k in FIELDS])
     db().commit()
-    return jsonify(id=cur.lastrowid, photos=add_photos(cur.lastrowid)), 201
+    return jsonify(id=cur.lastrowid, photos=add_photos(cur.lastrowid), audio=add_audio(cur.lastrowid)), 201
 
 @app.route("/api/reports/<int:rid>", methods=["GET"])
 def get_report(rid):
@@ -140,7 +159,19 @@ def update_report(rid):
     v = form_values()
     db().execute(f"UPDATE reports SET {','.join(k+'=?' for k in FIELDS)} WHERE id=?", [v[k] for k in FIELDS] + [rid])
     db().commit()
-    return jsonify(ok=True, photos=add_photos(rid))
+    return jsonify(ok=True, photos=add_photos(rid), audio=add_audio(rid))
+
+@app.route("/api/reports/<int:rid>/audio/<name>", methods=["DELETE"])
+def delete_audio(rid, name):
+    r = db().execute("SELECT audio FROM reports WHERE id=?", (rid,)).fetchone()
+    if not r: abort(404)
+    cur, name = audio_list(r), os.path.basename(name)
+    if name not in cur: abort(404)
+    cur.remove(name)
+    try: os.remove(os.path.join(PHOTOS, name))
+    except OSError: pass
+    db().execute("UPDATE reports SET audio=? WHERE id=?", (json.dumps(cur), rid)); db().commit()
+    return jsonify(ok=True)
 
 @app.route("/api/photos/<int:pid>", methods=["PATCH", "DELETE"])
 def photo_edit(pid):
@@ -161,6 +192,10 @@ def photo_edit(pid):
 def delete_report(rid):
     for p in db().execute("SELECT filename FROM photos WHERE report_id=?", (rid,)).fetchall():
         try: os.remove(os.path.join(PHOTOS, p["filename"]))
+        except OSError: pass
+    r = db().execute("SELECT audio FROM reports WHERE id=?", (rid,)).fetchone()
+    for a in (audio_list(r) if r else []):
+        try: os.remove(os.path.join(PHOTOS, os.path.basename(a)))
         except OSError: pass
     db().execute("DELETE FROM photos WHERE report_id=?", (rid,))
     db().execute("DELETE FROM reports WHERE id=?", (rid,))
