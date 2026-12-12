@@ -2,6 +2,14 @@
 document.body.classList.add('home');
 const hb=document.createElement('button');hb.id='homeBtn';hb.className='s';hb.type='button';hb.textContent='\u2302 Home';hb.onclick=()=>go('dash');
 $('header').insertBefore(hb,$('#nav'));
+const SS=()=>(localStorage.sdSS||'https://sitesafe-5oqc.onrender.com').replace(/\/+$/,'');
+const ssq=p=>SS()+p+(localStorage.sdSSTok?(p.includes('?')?'&':'?')+'token='+encodeURIComponent(localStorage.sdSSTok):'');
+let FN=null;
+async function ssFindings(date){
+ const r=await fetch(ssq('/api/findings?date='+encodeURIComponent(date)));if(!r.ok)throw new Error(r.status);const list=await r.json();
+ if(!FN){try{const f=await(await fetch(ssq('/api/failures'))).json();FN={};f.failures.forEach(x=>FN[x.id]=x.name)}catch{FN={}}}
+ return list}
+const ssLine=f=>'SiteSafe '+f.no+' ['+f.risk+'] '+f.element+': '+((f.types||[]).map(t=>FN[t]||t).join(', ')||'defect')+(f.width_mm!=null?' ('+f.width_mm+' mm)':'')+' - '+f.status+(f.action?'. Action: '+String(f.action).slice(0,160):'');
 const ITEMS=[['Weather',r=>r.weather],['Work done',r=>r.work_done],['Labour',r=>r.labour],['Plant',r=>r.equipment],['Safety',r=>r.safety],['Photos',r=>r.photo_count>0]];
 const ok=v=>v===true||(typeof v==='string'&&v.trim()!=='');
 async function renderToday(){
@@ -16,7 +24,9 @@ async function renderToday(){
  if(n)h+='<div class="warn" style="margin-top:8px">'+n+' report(s) waiting to sync</div>';
  box.innerHTML=h;
  $('#tdGo').onclick=()=>{if(r)openR(r.id);else{newForm();go('new')}};
- $('#tdReg').onclick=()=>go('reg');$('#tdSet').onclick=()=>go('set')}
+ $('#tdReg').onclick=()=>go('reg');$('#tdSet').onclick=()=>go('set');
+ ssFindings(today()).then(l=>{if(!l.length)return;const hi=l.filter(x=>['Critical','High'].includes(x.risk)&&x.status!=='Closed').length;
+  box.insertAdjacentHTML('beforeend','<div class="warn" style="margin-top:8px">&#128279; '+l.length+' SiteSafe finding(s) today'+(hi?' &middot; '+hi+' critical/high open':'')+'</div>')}).catch(()=>{})}
 const _go=go;window.go=function(id){document.body.classList.toggle('home',id==='dash');scrollTo(0,0);const v=_go(id);if(id==='dash')renderToday();return v};
 const WX=c=>c<=1?'Clear':(c<=3||c===45||c===48)?'Cloudy':[51,53,55,56,57,61,80].includes(c)?'Light rain':[63,65,66,67,81,82,95,96,97,99].includes(c)?'Heavy rain':[71,73,75,77,85,86].includes(c)?'Cold':'Cloudy';
 function autoWx(silent){
@@ -40,5 +50,16 @@ const _bf=buildFD;window.buildFD=async function(){const fd=await _bf();
  return fd};
 [['labour','sdLabour'],['equipment','sdEquip']].forEach(([k,s])=>{const t=$('#f').elements[k];const b=document.createElement('button');b.type='button';b.className='s';b.textContent='\u21bb Copy from last report';
  b.onclick=()=>{const v=localStorage[s];if(v){t.value=v;t.dispatchEvent(new Event('change',{bubbles:true}))}else msg('Nothing saved yet')};t.after(b)});
+const st=$('#f').elements.safety,sb=document.createElement('button');sb.type='button';sb.className='s';sb.textContent='\ud83d\udd17 Add SiteSafe findings for this date';
+sb.onclick=async()=>{const d=$('#f').report_date.value||today();
+ try{const l=await ssFindings(d);if(!l.length)return msg('No SiteSafe findings for '+d);
+  const add=l.map(ssLine).filter(s=>!st.value.includes(s.split(' ')[1]));
+  if(!add.length)return msg('Already added');
+  st.value+=(st.value?'\n':'')+add.join('\n');st.dispatchEvent(new Event('change',{bubbles:true}));msg(add.length+' finding(s) added')}
+ catch{msg('Could not reach SiteSafe (offline, or wrong address or token)')}};
+st.after(sb);
+$('#sAuth').closest('.grid').insertAdjacentHTML('beforeend','<div><label>SiteSafe address</label><input id="sSS" placeholder="https://sitesafe-5oqc.onrender.com"></div><div><label>SiteSafe access token (if used)</label><input id="sSST" type="password"></div>');
+$('#sSS').value=localStorage.sdSS||'';$('#sSST').value=localStorage.sdSSTok||'';
+$('#sSS').onchange=e=>{localStorage.sdSS=e.target.value.trim();msg('Saved')};$('#sSST').onchange=e=>{localStorage.sdSSTok=e.target.value.trim();msg('Saved')};
 renderToday();
 })();
