@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SiteDiary - Daily Site Documentation</title><link rel="stylesheet" href="/static/style.css"><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#f59e0b"></head><body>
+<title>SiteDiary - Daily Site Documentation</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/mobile.css"><link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#f59e0b"></head><body class="home">
 <header><h1>&#127959; SiteDiary</h1><nav id="nav"></nav><span id="net"></span></header><main>
 
-<section id="dash"><div class="grid" id="kpis"></div>
+<section id="dash"><div class="card" id="today"></div><div class="grid" id="kpis"></div>
 <div class="card"><h3>Recent delays</h3><div id="dDel"></div></div>
 <div class="card"><h3>Recent safety notes / incidents</h3><div id="dSaf"></div></div>
 <div class="warn">Record-keeping aid only. It does not replace statutory registers, the contractor's site diary or inspections required by law.</div></section>
@@ -11,7 +11,7 @@
 <div class="grid"><div><label>Project / site *</label><input name="project" required list="projs"><datalist id="projs"></datalist></div>
 <div><label>Contractor / company</label><input name="contractor"></div><div><label>Date</label><input type="date" name="report_date"></div>
 <div><label>Prepared by</label><input name="author"></div>
-<div><label>Weather</label><select name="weather"><option></option><option>Clear</option><option>Cloudy</option><option>Light rain</option><option>Heavy rain</option><option>Windy</option><option>Hot</option><option>Cold</option></select></div>
+<div><label>Weather</label><select name="weather"><option></option><option>Clear</option><option>Cloudy</option><option>Light rain</option><option>Heavy rain</option><option>Windy</option><option>Hot</option><option>Cold</option></select><button type="button" class="s" id="bWx">&#127782; Auto-fill weather</button></div>
 <div><label>Temperature</label><input name="temperature" placeholder="e.g. 24 C"></div><div><label>Rainfall (mm)</label><input name="rainfall_mm" inputmode="decimal"></div></div>
 <label>Work done today (area / element / quantity)</label><textarea name="work_done"></textarea>
 <div class="grid"><div><label>Labour on site (trade: number)</label><textarea name="labour" placeholder="Bricklayers: 6&#10;Labourers: 10"></textarea></div>
@@ -40,4 +40,4 @@
 <div class="card"><h3>Backup and restore</h3><p class="mut">Export everything on this phone (settings, drafts, offline queue) as one file, and restore it on another device.</p>
 <button class="p" id="bExp">Download backup (JSON)</button>
 <label>Restore from backup file <input type="file" id="bImp" accept=".json" style="display:block;margin-top:6px;width:auto"></label></div></section>
-</main><div id="lb"><img></div><div id="msg"></div><a href="https://forms.gle/3FKvv9f8BqYTP3pg6" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:50;background:#f59e0b;color:#1f2937;padding:10px 14px;border-radius:24px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)">&#128172; Send feedback</a><script src="/static/app.js"></script><script src="/static/audio.js"></script></body></html>
+</main><div id="lb"><img></div><div id="msg"></div><a href="https://forms.gle/3FKvv9f8BqYTP3pg6" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:50;background:#f59e0b;color:#1f2937;padding:10px 14px;border-radius:24px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)">&#128172; Send feedback</a><script src="/static/app.js"></script><script src="/static/audio.js"></script><script src="/static/ux.js"></script></body></html>

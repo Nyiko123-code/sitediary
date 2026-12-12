@@ -1,0 +1,19 @@
+body{font-size:16px}
+button,a.btn,select,textarea,input:not([type=checkbox]):not([type=file]){min-height:48px;font-size:16px}
+button,a.btn{padding:12px 16px}
+nav button{padding:12px 14px}
+input[type=checkbox]{width:26px;height:26px;flex:none}
+.chk{grid-template-columns:1fr}
+.chk label{font-size:16px;min-height:48px;color:var(--ink)}
+label{font-size:14px}
+textarea{min-height:90px}
+.ph .x{padding:6px 12px;font-size:16px}
+.ph input,.ph select{font-size:16px;padding:10px}
+#today .big{display:block;width:100%;min-height:96px;font-size:22px;font-weight:700;border-radius:16px;margin:12px 0}
+#today .bar{height:16px;background:#0b1222;border-radius:8px;overflow:hidden;margin:8px 0}
+#today .bar i{display:block;height:100%;background:var(--acc)}
+#today .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:10px 0;font-size:15px}
+body.home nav{display:none}
+#homeBtn{display:none}
+body:not(.home) #homeBtn{display:inline-block}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:10px}}
